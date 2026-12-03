@@ -49,15 +49,106 @@ section{padding:55px 0}section[id]{scroll-margin-top:0}.about{display:grid;grid-
 <div class="contact" id="contato"><div><div class="k">✦ Vamos conversar?</div><h2>Aberta a novas oportunidades.</h2><p>Projetos, oportunidades e conexões profissionais em tecnologia.</p></div><div class="buttons"><a class="btn primary" href="mailto:marydev23s@gmail.com">E-mail →</a><a class="btn" href="https://www.linkedin.com/in/mariana-santos-a712822b8" target="_blank">LinkedIn →</a><a class="btn" href="https://github.com/Marianasantos-dev" target="_blank">GitHub →</a></div></div><footer>Mariana Santos · Tecnologia, desenvolvimento e projetos digitais.</footer></div>
 <div class="modal" id="modal"><div class="case"><div class="caseTop"><button class="close" onclick="closeCase()">Fechar ×</button><div class="k" id="caseCat"></div><h2 id="caseTitle"></h2><p id="caseSummary" style="color:var(--muted);font-size:11px;line-height:1.8"></p><div class="tags" id="caseTags"></div></div><div class="caseBody"><div><div class="k">01 · Problema</div><h3>Contexto</h3><p id="caseProblem"></p></div><div><div class="k">02 · Solução</div><h3>Abordagem</h3><p id="caseSolution"></p></div><div><div class="k">03 · Repositório</div><h3>Projeto no GitHub</h3><p>O código, histórico de alterações e documentação ficam disponíveis no repositório do projeto.</p><a class="caseBtn" id="caseRepo" target="_blank">Ver repositório →</a></div><div><div class="k">04 · Atualização</div><h3>Sincronização automática</h3><p id="caseUpdated"></p></div><div class="figmaBlock" id="figmaBlock" style="display:none"><div class="k">05 · UI/UX Design</div><h3 id="figmaTitle">Protótipo no Figma</h3><p id="figmaDescription"></p><a class="caseBtn" id="figmaLink" target="_blank" rel="noopener">Abrir projeto no Figma ↗</a></div></div></div></div>
 <script>
-const USER="Marianasantos-dev", EXCLUDE=new Set(["Marianasantos-dev"]);
-const fallback=(r)=>({title:r.name.replaceAll("-"," "),category:"Projeto",summary:r.description||"Projeto publicado no GitHub.",problem:"Consulte a documentação do repositório para conhecer o contexto e os objetivos do projeto.",solution:"Projeto desenvolvido e versionado no GitHub.",technologies:[r.language].filter(Boolean),featured:false,status:"Publicado",cover:"Dashboard-preview.png"});
-async function metadata(r){try{const u="https://raw.githubusercontent.com/"+USER+"/"+r.name+"/"+r.default_branch+"/portfolio.json?ts="+Date.now();const x=await fetch(u);if(x.ok)return {...fallback(r),...(await x.json())}}catch(e){}return fallback(r)}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-let DATA=[];
-async function load(){try{const rs=await fetch("https://api.github.com/users/"+USER+"/repos?per_page=100&sort=updated&type=owner").then(x=>x.json());const repos=rs.filter(r=>!r.fork&&!r.archived&&!EXCLUDE.has(r.name));DATA=await Promise.all(repos.map(async r=>({repo:r,meta:await metadata(r)})));
-DATA.push({external:true,repo:{name:"instituto-falcoes",html_url:"https://engsoft.my.canva.site/institutofalcoes",updated_at:"2026-11-08T12:00:00Z"},meta:{title:"Instituto Falcões",category:"Projeto acadêmico · Extensão",summary:"Landing page institucional criada para ampliar a divulgação das atividades esportivas gratuitas do Instituto Falcões e facilitar o acesso às informações, contato e formas de apoio.",problem:"A instituição precisava reunir em um único canal informações sobre sua atuação social, modalidades gratuitas, horários, locais de treinamento e formas de contato. Antes do projeto, esses dados estavam dispersos em diferentes canais.",solution:"Em equipe, foi estruturada e publicada uma landing page no Canva Sites, com identidade visual do Instituto e seções para Início, Judô, Basquete 3x3, Sobre, Doações e Contato. Os horários foram ajustados após retorno do responsável pelo parceiro.",technologies:["Canva Sites","UI/UX","Landing Page","Comunicação digital"],featured:true,status:"Publicado",cover:null,externalUrl:"https://engsoft.my.canva.site/institutofalcoes",externalLabel:"Visitar site",team:"Mariana Santos e Christian Santos",context:"Atividade de extensão · ADS · 1º semestre"}});
-DATA.sort((a,b)=>(b.meta.featured?1:0)-(a.meta.featured?1:0)||new Date(b.repo.updated_at)-new Date(a.repo.updated_at));render()}catch(e){document.getElementById("projects").innerHTML='<div class="empty">Não foi possível carregar os projetos agora. <a href="https://github.com/'+USER+'">Ver GitHub →</a></div>'}}
-function render(){document.getElementById("projects").innerHTML=DATA.map((x,i)=>{const cover=x.meta.cover||"Dashboard-preview.png";const coverUrl="https://raw.githubusercontent.com/"+USER+"/"+x.repo.name+"/"+(x.repo.default_branch||"main")+"/"+cover;const media=x.external?'<div class="externalCover"><span class="externalSymbol">✦</span><strong>INSTITUTO FALCÕES</strong><small>ESPORTE · INCLUSÃO · TRANSFORMAÇÃO</small></div>':'<img class="coverImg" src="'+esc(coverUrl)+'" alt="Preview de '+esc(x.meta.title)+'" loading="lazy" onerror="this.style.display=\\'none\\'">';const link=x.external?x.meta.externalUrl:x.repo.html_url;const label=x.external?"Visitar site ↗":"GitHub ↗";return '<article class="card"><div class="cover">'+media+'<div class="coverShade"></div><span class="repoMark">'+esc(x.meta.status||"Projeto")+'</span></div><div class="body"><span class="meta">'+esc(x.meta.category)+'</span><h3>'+esc(x.meta.title)+'</h3><p>'+esc(x.meta.summary)+'</p><div class="tags">'+(x.meta.technologies||[]).map(t=>'<span class="tag">'+esc(t)+'</span>').join("")+'</div><div class="cardActions"><a href="#" onclick="openCase('+i+');return false">Ver case →</a><a href="'+esc(link)+'" target="_blank" rel="noopener">'+label+'</a></div></div></article>'}).join("")||'<div class="empty">Novos projetos aparecerão aqui automaticamente.</div>'}
-function openCase(i){const x=DATA[i];document.getElementById("caseCat").textContent=x.meta.category;document.getElementById("caseTitle").textContent=x.meta.title;document.getElementById("caseSummary").textContent=x.meta.summary;document.getElementById("caseProblem").textContent=x.meta.problem;document.getElementById("caseSolution").textContent=x.meta.solution;document.getElementById("caseTags").innerHTML=(x.meta.technologies||[]).map(t=>'<span class="tag">'+esc(t)+'</span>').join("");const caseRepo=document.getElementById("caseRepo");const repoSection=caseRepo.parentElement;repoSection.querySelector(".k").textContent=x.external?"03 · Site publicado":"03 · Repositório";repoSection.querySelector("h3").textContent=x.external?"Landing page institucional":"Projeto no GitHub";repoSection.querySelector("p").textContent=x.external?"Acesse a versão publicada do site institucional desenvolvido para o Instituto Falcões.":"O código, histórico de alterações e documentação ficam disponíveis no repositório do projeto.";caseRepo.href=x.external?x.meta.externalUrl:x.repo.html_url;caseRepo.textContent=x.external?"Visitar site ↗":"Ver repositório →";document.getElementById("caseUpdated").textContent=x.external?(x.meta.context+". Desenvolvimento em equipe: "+x.meta.team+"."):"Última atualização do repositório: "+new Date(x.repo.updated_at).toLocaleDateString("pt-BR")+". Alterações no GitHub são refletidas automaticamente neste portfólio.";const fb=document.getElementById("figmaBlock");if(x.meta.figma){fb.style.display="block";document.getElementById("figmaLink").href=x.meta.figma;document.getElementById("figmaTitle").textContent=x.meta.design?.title||"Protótipo no Figma";document.getElementById("figmaDescription").textContent=x.meta.design?.description||"Interface e protótipo visual desenvolvidos no Figma."}else{fb.style.display="none"}document.getElementById("modal").classList.add("open")}
-function closeCase(){document.getElementById("modal").classList.remove("open")}document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCase()});load();
+const USER = "Marianasantos-dev";
+const EXCLUDE = new Set(["Marianasantos-dev"]);
+const falcoes = {
+  external: true,
+  repo: {name:"instituto-falcoes", html_url:"https://engsoft.my.canva.site/institutofalcoes", updated_at:"2026-11-08T12:00:00Z"},
+  meta: {
+    title:"Instituto Falcões",
+    category:"Projeto acadêmico · Extensão",
+    summary:"Landing page institucional para divulgar as atividades esportivas gratuitas e facilitar o acesso às informações, contato e formas de apoio.",
+    problem:"A instituição precisava reunir em um único canal informações sobre sua atuação social, modalidades gratuitas, horários, locais de treinamento e formas de contato.",
+    solution:"Landing page criada em equipe no Canva Sites, com identidade visual do Instituto e seções para Início, Judô, Basquete 3x3, Sobre, Doações e Contato. Os horários foram ajustados após retorno do responsável pelo parceiro.",
+    technologies:["Canva Sites","UI/UX","Landing Page","Comunicação digital"],
+    featured:true,status:"Publicado",
+    externalUrl:"https://engsoft.my.canva.site/institutofalcoes",
+    team:"Mariana Santos e Christian Santos",
+    context:"Atividade de extensão · ADS · 1º semestre"
+  }
+};
+let DATA = [falcoes];
+function esc(v) {
+  return String(v == null ? "" : v).replace(/[&<>"']/g, function(c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function fallback(r) {
+  return {
+    title:(r.name || "Projeto").replace(/-/g," "),
+    category:"Projeto",
+    summary:r.description || "Projeto publicado no GitHub.",
+    problem:"Consulte a documentação do repositório para conhecer o contexto e os objetivos do projeto.",
+    solution:"Projeto desenvolvido e versionado no GitHub.",
+    technologies:r.language ? [r.language] : [],
+    featured:false,status:"Publicado",cover:null
+  };
+}
+async function metadata(r) {
+  try {
+    const url = "https://raw.githubusercontent.com/" + USER + "/" + r.name + "/" + r.default_branch + "/portfolio.json";
+    const response = await fetch(url, {signal:AbortSignal.timeout(5000), cache:"no-store"});
+    if (response.ok) return Object.assign(fallback(r), await response.json());
+  } catch (e) {}
+  return fallback(r);
+}
+function render() {
+  const root = document.getElementById("projects");
+  if (!DATA.length) {
+    root.innerHTML = '<div class="empty">Nenhum projeto encontrado. <a href="https://github.com/' + USER + '">Ver GitHub →</a></div>';
+    return;
+  }
+  root.innerHTML = DATA.map(function(x,i) {
+    const coverUrl = "https://raw.githubusercontent.com/" + USER + "/" + x.repo.name + "/" + (x.repo.default_branch || "main") + "/" + (x.meta.cover || "Dashboard-preview.png");
+    const media = x.external
+      ? '<div class="externalCover"><span class="externalSymbol">✦</span><strong>INSTITUTO FALCÕES</strong><small>ESPORTE · INCLUSÃO · TRANSFORMAÇÃO</small></div>'
+      : '<img class="coverImg" src="' + esc(coverUrl) + '" alt="Preview de ' + esc(x.meta.title) + '" loading="lazy" onerror="this.style.display=\'none\'">';
+    const href = x.external ? x.meta.externalUrl : x.repo.html_url;
+    const action = x.external ? "Visitar site ↗" : "GitHub ↗";
+    return '<article class="card"><div class="cover">' + media + '<div class="coverShade"></div><span class="repoMark">' + esc(x.meta.status || "Projeto") + '</span></div><div class="body"><span class="meta">' + esc(x.meta.category) + '</span><h3>' + esc(x.meta.title) + '</h3><p>' + esc(x.meta.summary) + '</p><div class="tags">' + (x.meta.technologies || []).map(function(t){return '<span class="tag">' + esc(t) + '</span>';}).join("") + '</div><div class="cardActions"><a href="#" onclick="openCase(' + i + ');return false">Ver case →</a><a href="' + esc(href) + '" target="_blank" rel="noopener">' + action + '</a></div></div></article>';
+  }).join("");
+}
+function openCase(i) {
+  const x = DATA[i];
+  document.getElementById("caseCat").textContent = x.meta.category || "Projeto";
+  document.getElementById("caseTitle").textContent = x.meta.title || x.repo.name;
+  document.getElementById("caseSummary").textContent = x.meta.summary || "";
+  document.getElementById("caseProblem").textContent = x.meta.problem || "";
+  document.getElementById("caseSolution").textContent = x.meta.solution || "";
+  document.getElementById("caseTags").innerHTML = (x.meta.technologies || []).map(function(t){return '<span class="tag">' + esc(t) + '</span>';}).join("");
+  const link = document.getElementById("caseRepo");
+  const section = link.parentElement;
+  section.querySelector(".k").textContent = x.external ? "03 · Site publicado" : "03 · Repositório";
+  section.querySelector("h3").textContent = x.external ? "Landing page institucional" : "Projeto no GitHub";
+  section.querySelector("p").textContent = x.external ? "Acesse a versão publicada do site institucional desenvolvido para o Instituto Falcões." : "O código, histórico de alterações e documentação ficam disponíveis no repositório do projeto.";
+  link.href = x.external ? x.meta.externalUrl : x.repo.html_url;
+  link.textContent = x.external ? "Visitar site ↗" : "Ver repositório →";
+  document.getElementById("caseUpdated").textContent = x.external ? (x.meta.context + ". Desenvolvimento em equipe: " + x.meta.team + ".") : "Projeto sincronizado com o GitHub.";
+  document.getElementById("figmaBlock").style.display = "none";
+  document.getElementById("modal").classList.add("open");
+}
+function closeCase() { document.getElementById("modal").classList.remove("open"); }
+document.addEventListener("keydown", function(e){if(e.key === "Escape") closeCase();});
+render();
+async function load() {
+  const status = document.getElementById("projects");
+  try {
+    const response = await fetch("https://api.github.com/users/" + USER + "/repos?per_page=50&sort=updated&type=owner", {signal:AbortSignal.timeout(9000), cache:"no-store"});
+    if (!response.ok) throw new Error("GitHub API " + response.status);
+    const repos = await response.json();
+    if (!Array.isArray(repos)) throw new Error("Resposta inesperada do GitHub");
+    const own = repos.filter(function(r){return !r.fork && !r.archived && !EXCLUDE.has(r.name);}).slice(0,30);
+    const items = await Promise.all(own.map(async function(r){return {repo:r,meta:await metadata(r)};}));
+    DATA = [falcoes].concat(items);
+    DATA.sort(function(a,b){return (b.meta.featured ? 1 : 0) - (a.meta.featured ? 1 : 0) || new Date(b.repo.updated_at) - new Date(a.repo.updated_at);});
+    render();
+  } catch (e) {
+    render();
+    const note = document.createElement("p");
+    note.className = "syncNote";
+    note.textContent = "Exibindo projetos disponíveis. A sincronização com o GitHub não respondeu agora.";
+    status.appendChild(note);
+  }
+}
+load();
 </script></body></html>
